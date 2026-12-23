@@ -1,0 +1,44 @@
+name: Build Windows app
+
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Run tests
+        run: python -m unittest tests/test_password.py
+
+      - name: Build the .exe
+        run: |
+          pip install pyinstaller
+          pyinstaller --onefile --windowed --name PasswordGenerator src/main.py
+
+      - name: Check that the app opens
+        run: |
+          Start-Process dist/PasswordGenerator.exe
+          Start-Sleep 15
+          $titles = (Get-Process PasswordGenerator).MainWindowTitle
+          Write-Output "Windows: $titles"
+          Stop-Process -Name PasswordGenerator
+          if ($titles -notcontains "Label") { exit 1 }
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view $env:GITHUB_REF_NAME
+          if ($LASTEXITCODE -ne 0) { gh release create $env:GITHUB_REF_NAME --title "Password Generator $env:GITHUB_REF_NAME" --notes "Download PasswordGenerator.exe and double-click it to run. Windows only." }
+          gh release upload $env:GITHUB_REF_NAME dist/PasswordGenerator.exe --clobber

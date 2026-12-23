@@ -1,0 +1,5 @@
+passwords/
+__pycache__/
+build/
+dist/
+*.spec
