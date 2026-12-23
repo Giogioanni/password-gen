@@ -1,5 +1,7 @@
 import secrets
 import string
+import subprocess
+import sys
 import tkinter as tk
 from tkinter import ttk
 
@@ -94,10 +96,13 @@ class App:
             self.copy_button.config(state="disabled", text="Copy")
 
     def copy(self):
-        self.root.clipboard_clear()
-        self.root.clipboard_append(self.password.get())
-        # Reading it back makes Windows keep it after the app closes
-        self.root.clipboard_get()
+        if sys.platform == "win32":
+            # Windows forgets tkinter's copy when the app closes, so use its own tool
+            subprocess.run("clip", input=self.password.get(), text=True, check=True, creationflags=subprocess.CREATE_NO_WINDOW)
+        else:
+            self.root.clipboard_clear()
+            self.root.clipboard_append(self.password.get())
+            self.root.update()
         self.copy_button.config(text="Copied!")
 
 
