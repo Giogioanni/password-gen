@@ -26,25 +26,6 @@ jobs:
           pyinstaller --onedir --windowed --name PasswordGenerator src/main.py
           Compress-Archive dist/PasswordGenerator PasswordGenerator.zip
 
-      - name: Compare opening times
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download v2.0.0 --pattern PasswordGenerator.exe --dir old
-          foreach ($exe in "old/PasswordGenerator.exe", "dist/PasswordGenerator/PasswordGenerator.exe") {
-            foreach ($run in 1..4) {
-              $timer = [Diagnostics.Stopwatch]::StartNew()
-              Start-Process $exe
-              while ((Get-Process PasswordGenerator -ErrorAction Ignore).MainWindowTitle -notcontains "Password Generator") {
-                if ($timer.Elapsed.TotalSeconds -gt 60) { exit 1 }
-                Start-Sleep -Milliseconds 20
-              }
-              Write-Output "TIME $exe run $run $($timer.Elapsed.TotalSeconds)"
-              Stop-Process -Name PasswordGenerator
-              Start-Sleep 2
-            }
-          }
-
       - name: Check that the app opens
         run: |
           $timer = [Diagnostics.Stopwatch]::StartNew()

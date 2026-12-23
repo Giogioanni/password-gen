@@ -58,6 +58,7 @@ class App:
         style.configure(".", background=BACKGROUND, foreground=TEXT, font=("Segoe UI", 11))
         style.configure("Password.TLabel", background=PANEL, font=("Consolas", 16), padding=16)
         style.configure("Message.TLabel", foreground=MUTED, font=("Segoe UI", 9))
+        style.configure("Credit.TLabel", foreground=MUTED, font=("Segoe UI", 8))
         style.configure("TButton", background=PANEL, padding=10, borderwidth=0)
         style.map("TButton", background=[("active", "#334155")], foreground=[("disabled", MUTED)])
         style.configure("Copy.TButton", background=ACCENT, foreground=BACKGROUND)
@@ -81,6 +82,7 @@ class App:
             ttk.Checkbutton(self.root, text=name, variable=checked, command=self.refresh).grid(row=3, column=column, sticky="w", pady=12, padx=(0, 12))
 
         ttk.Label(self.root, textvariable=self.message, style="Message.TLabel").grid(row=4, column=0, columnspan=4, sticky="w")
+        ttk.Label(self.root, text="Made by @Giogioanni", style="Credit.TLabel").grid(row=5, column=0, columnspan=4, sticky="e", pady=(12, 0))
 
     def refresh(self, *_):
         groups = [chars for chars, checked in self.options.values() if checked.get()]
