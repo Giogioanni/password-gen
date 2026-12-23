@@ -13,8 +13,12 @@ A simple app that generates secure, random passwords you can copy with one click
 
 ## Download (Windows)
 
-1. Download `PasswordGenerator.exe` from the [latest release](https://github.com/Giogioanni/password-gen/releases/latest).
-2. Double-click it, pick your options and click **Copy**.
+1. Download `PasswordGenerator.zip` from the [latest release](https://github.com/Giogioanni/password-gen/releases/latest).
+2. Right-click it and choose **Extract All**.
+3. Open the `PasswordGenerator` folder and double-click `PasswordGenerator.exe`.
+4. Pick your options and click **Copy**.
+
+Keep `PasswordGenerator.exe` in its folder, because it needs the files next to it.
 
 Windows may show a "Windows protected your PC" message because the app isn't signed. Click **More info**, then **Run anyway**.
 

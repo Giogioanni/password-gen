@@ -23,16 +23,38 @@ jobs:
       - name: Build the .exe
         run: |
           pip install pyinstaller
-          pyinstaller --onefile --windowed --name PasswordGenerator src/main.py
+          pyinstaller --onedir --windowed --name PasswordGenerator src/main.py
+          Compress-Archive dist/PasswordGenerator PasswordGenerator.zip
+
+      - name: Compare opening times
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v2.0.0 --pattern PasswordGenerator.exe --dir old
+          foreach ($exe in "old/PasswordGenerator.exe", "dist/PasswordGenerator/PasswordGenerator.exe") {
+            foreach ($run in 1..4) {
+              $timer = [Diagnostics.Stopwatch]::StartNew()
+              Start-Process $exe
+              while ((Get-Process PasswordGenerator -ErrorAction Ignore).MainWindowTitle -notcontains "Password Generator") {
+                if ($timer.Elapsed.TotalSeconds -gt 60) { exit 1 }
+                Start-Sleep -Milliseconds 20
+              }
+              Write-Output "TIME $exe run $run $($timer.Elapsed.TotalSeconds)"
+              Stop-Process -Name PasswordGenerator
+              Start-Sleep 2
+            }
+          }
 
       - name: Check that the app opens
         run: |
-          Start-Process dist/PasswordGenerator.exe
-          Start-Sleep 15
-          $titles = (Get-Process PasswordGenerator).MainWindowTitle
-          Write-Output "Windows: $titles"
+          $timer = [Diagnostics.Stopwatch]::StartNew()
+          Start-Process dist/PasswordGenerator/PasswordGenerator.exe
+          while ((Get-Process PasswordGenerator -ErrorAction Ignore).MainWindowTitle -notcontains "Password Generator") {
+            if ($timer.Elapsed.TotalSeconds -gt 60) { exit 1 }
+            Start-Sleep -Milliseconds 50
+          }
+          Write-Output "Opened in $($timer.Elapsed.TotalSeconds) seconds"
           Stop-Process -Name PasswordGenerator
-          if ($titles -notcontains "Password Generator") { exit 1 }
 
       - name: Check that a copied password stays after closing
         run: |
@@ -47,5 +69,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view $env:GITHUB_REF_NAME
-          if ($LASTEXITCODE -ne 0) { gh release create $env:GITHUB_REF_NAME --title "Password Generator $env:GITHUB_REF_NAME" --notes "Download PasswordGenerator.exe and double-click it to run. Windows only." }
-          gh release upload $env:GITHUB_REF_NAME dist/PasswordGenerator.exe --clobber
+          if ($LASTEXITCODE -ne 0) { gh release create $env:GITHUB_REF_NAME --title "Password Generator $env:GITHUB_REF_NAME" --notes "Download PasswordGenerator.zip, extract it, and open PasswordGenerator.exe inside. Windows only." }
+          gh release upload $env:GITHUB_REF_NAME PasswordGenerator.zip --clobber
