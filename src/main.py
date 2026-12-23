@@ -96,7 +96,8 @@ class App:
     def copy(self):
         self.root.clipboard_clear()
         self.root.clipboard_append(self.password.get())
-        self.root.update()
+        # Reading it back makes Windows keep it after the app closes
+        self.root.clipboard_get()
         self.copy_button.config(text="Copied!")
 
 
