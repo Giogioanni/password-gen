@@ -35,9 +35,7 @@ jobs:
           if ($titles -notcontains "Password Generator") { exit 1 }
 
       - name: Check that a copied password stays after closing
-        run: |
-          python -c "import sys; sys.path.insert(0, 'src'); import main; app = main.App(); app.copy(); app.root.destroy()"
-          if ((Get-Clipboard).Length -ne 15) { exit 1 }
+        run: python tests/check_clipboard.py
 
       - name: Publish the release
         if: startsWith(github.ref, 'refs/tags/')
